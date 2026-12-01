@@ -2,7 +2,7 @@
 
 ### Overview
 
-This project models the predator-prey interaction between cotton and the mobile boll weevil by translating a continuous, non-delay Lotka-Volterra system into a discrete Cellular Automaton (CA).
+This project models the predator-prey interaction between cotton and the mobile boll weevil by translating a continuous, non-delay Lotka-Volterra system into a discrete Cellular Automaton (CA). Cellular automation is a grid-based modeling technique where each cell represents a finite state (e.g., cotton, weevil, empty) and evolves over discrete time steps according to local rules and their neighboring cell.
 
 ### Continuous Mathematical Foundation
 
