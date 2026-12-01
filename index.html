@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cotton vs. Boll Weevil CA</title>
 
-  <!-- Markdown & LaTeX renderers (gracefully fall back if offline) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -627,21 +626,6 @@
       <article id="readmeContent" class="markdown-body"></article>
     </div>
   </div>
-
-  <!-- Offline fallback shown only if opened directly via file:// where browsers block fetch() -->
-  <script type="text/markdown" id="readmeFallback">
-# Cotton vs. Boll Weevil Cellular Automaton
-
-> **Offline Fallback View:** Open this page via GitHub Pages (or a local HTTP server such as `python -m http.server`) to automatically load your live `./README.md` file.
-
-## Model Rules (1 Time Step = 1 Day, Strictly Non-Delay)
-- **Predation (`P_ATTACK_NB = 0.33`):** Each adjacent weevil independently rolls a 33% chance to destroy a cotton cell: $P(\text{attack} \mid n) = 1 - (1 - 0.33)^n$ (33% for 1 weevil, 70% along a 3-weevil front, 96% when surrounded).
-- **Reproduction (`P_REPRODUCE = 0.35`):** Destroyed cotton converts into a new boll weevil with 35% probability (Curry et al., 1980).
-- **Natural Mortality (`P_STARVE = 0.09`):** Flat 9% daily death probability (~11.1-day average active lifespan, Showler, 2008).
-- **Walking Dispersal (`P_MOVE = 0.50`):** Surviving weevils have a 50% daily chance to step into a random adjacent `EMPTY` cell (blocked by `BUFFER`).
-- **Buffer Jump (`Jump: ON = 0.005`):** Optional flight-dispersal toggle allowing weevils within 2–6 cells to breach narrow fallow strips.
-- **Cotton Regrowth (`P_GROW_NB = 0.095` in Coexistence only, `100x100`):** $P(\text{grow} \mid n) = 1 - (1 - 0.095)^n$; barren soil stays barren when no cotton is adjacent.
-  </script>
 
   <script>
     // --- State Definitions ---

@@ -1,7 +1,7 @@
 import time
 import numpy as np
 import matplotlib
-matplotlib.use("TkAgg")  # Must come before importing pyplot
+matplotlib.use("TkAgg")
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 import matplotlib.patches as mpatches
@@ -36,7 +36,7 @@ DEFAULT_SPEEDS = {2: 1.0, 10: 5.0, 100: 25.0}
 # Minimum resolution required for a scenario to remain stable across repeated trials
 MIN_RES_FOR_SCENARIO = {
     "Overconsumption": 2,
-    "Coexistence": 100,    # Collapses at 2x2 (0/10 trials) and unstable at 10x10 (1/10 trials)
+    "Coexistence": 100,
     "Extinction": 2,
 }
 
@@ -518,7 +518,7 @@ for r in RESOLUTIONS:
 apply_scenario_preset(current_scenario)
 refresh_button_styles()
 
-# --- Animation Loop (Fixed Fast Timer + Wall-Clock Accumulator) ---
+# --- Animation Loop  ---
 def init_anim():
     reset_clock()
     return (image,)
