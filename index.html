@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cotton vs. Boll Weevil CA</title>
+
+  <!-- Markdown & LaTeX renderers (gracefully fall back if offline) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #111215;
+      --panel-dark: #1a1c22;
+      --panel-hover: #262a34;
+      --disabled-bg: #14161b;
+      --track-dark: #262933;
+      --border-dark: #2e323d;
+      --accent-blue: #1e3a8a;
+      --accent-blue-hover: #254bb5;
+      --text-primary: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-disabled: #4b5563;
+      --soil: #22252e;
+      --cotton: #22c55e;
+      --weevil: #f59e0b;
+      --buffer: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 18px 20px 30px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1060px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Tab Bar */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-dark);
+      padding-bottom: 12px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+
+    .title-group h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .day-readout {
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      border: 1px solid var(--border-dark);
+      border-radius: 7px;
+      overflow: hidden;
+      background: var(--panel-dark);
+    }
+
+    .nav-tabs button {
+      border: none;
+      border-right: 1px solid var(--border-dark);
+      border-radius: 0;
+      padding: 7px 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      background: transparent;
+    }
+
+    .nav-tabs button:last-child {
+      border-right: none;
+    }
+
+    .nav-tabs button.active {
+      background: var(--accent-blue);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .nav-tabs button.active:hover {
+      background: var(--accent-blue-hover);
+    }
+
+    /* Tab Panels */
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel.hidden {
+      display: none;
+    }
+
+    #simPanel {
+      user-select: none;
+    }
+
+    /* Simulation Controls Header */
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      background: var(--panel-dark);
+      color: var(--text-primary);
+      border: 1px solid var(--border-dark);
+      border-radius: 6px;
+      padding: 7px 13px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--panel-hover);
+      border-color: #3f4554;
+    }
+
+    button.toggle-on {
+      background: var(--accent-blue);
+      border-color: #3b5fc2;
+      color: var(--text-primary);
+    }
+
+    button.toggle-on:hover:not(:disabled) {
+      background: var(--accent-blue-hover);
+    }
+
+    button:disabled {
+      background: var(--disabled-bg);
+      color: var(--text-disabled);
+      border-color: #20232b;
+      cursor: not-allowed;
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 15px;
+      height: 11px;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Grid Viewport */
+    .canvas-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    canvas#caCanvas {
+      width: min(600px, 88vw, 60vh);
+      height: min(600px, 88vw, 60vh);
+      background: var(--bg-dark);
+      border: 1.5px solid #4b5563;
+      border-radius: 3px;
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    /* Population Counters */
+    .counters {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 64px;
+      margin-top: 2px;
+    }
+
+    .counter-block {
+      text-align: center;
+      min-width: 120px;
+    }
+
+    .counter-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .counter-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .counter-divider {
+      width: 1px;
+      height: 30px;
+      background: #374151;
+    }
+
+    /* Fixed Rates Banner */
+    .rates-banner {
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      background: #16181e;
+      border: 1px solid #242833;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Speed Slider */
+    .sliders {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 2px;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 64px;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .slider-row label {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .slider-val {
+      background: var(--panel-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 6px;
+      padding: 4px 8px;
+      text-align: center;
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--track-dark);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      border: 2px solid #111215;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      border: 2px solid #111215;
+      cursor: pointer;
+    }
+
+    /* Segmented Bars */
+    .bar-row {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .bar-label {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .segmented {
+      display: flex;
+      width: 100%;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid var(--border-dark);
+    }
+
+    .segmented button {
+      flex: 1;
+      border: none;
+      border-right: 1px solid var(--border-dark);
+      border-radius: 0;
+      padding: 9px 8px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .segmented button:last-child {
+      border-right: none;
+    }
+
+    .segmented button.active {
+      background: var(--accent-blue);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .segmented button.active:hover {
+      background: var(--accent-blue-hover);
+    }
+
+    .shortcuts {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    /* README Tab Styling */
+    .readme-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .readme-status {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      background: #16181e;
+      border: 1px solid var(--border-dark);
+      border-radius: 6px;
+      padding: 5px 10px;
+    }
+
+    .markdown-body {
+      background: var(--panel-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 8px;
+      padding: 28px 32px;
+      line-height: 1.68;
+      font-size: 0.95rem;
+      color: #e5e7eb;
+      overflow-x: auto;
+    }
+
+    .markdown-body h1,
+    .markdown-body h2,
+    .markdown-body h3,
+    .markdown-body h4 {
+      color: var(--text-primary);
+      margin-top: 1.45em;
+      margin-bottom: 0.6em;
+      line-height: 1.3;
+    }
+
+    .markdown-body h1:first-child,
+    .markdown-body h2:first-child {
+      margin-top: 0;
+    }
+
+    .markdown-body h1 {
+      font-size: 1.65rem;
+      border-bottom: 1px solid var(--border-dark);
+      padding-bottom: 0.35em;
+    }
+
+    .markdown-body h2 {
+      font-size: 1.28rem;
+      border-bottom: 1px solid #252934;
+      padding-bottom: 0.28em;
+    }
+
+    .markdown-body h3 {
+      font-size: 1.06rem;
+    }
+
+    .markdown-body p {
+      margin-bottom: 0.9em;
+    }
+
+    .markdown-body ul,
+    .markdown-body ol {
+      margin: 0 0 1em 1.5em;
+    }
+
+    .markdown-body li {
+      margin-bottom: 0.35em;
+    }
+
+    .markdown-body a {
+      color: #60a5fa;
+      text-decoration: none;
+    }
+
+    .markdown-body a:hover {
+      text-decoration: underline;
+    }
+
+    .markdown-body code {
+      background: #111215;
+      border: 1px solid #2a2e39;
+      border-radius: 4px;
+      padding: 0.12em 0.4em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.87em;
+      color: #f9fafb;
+    }
+
+    .markdown-body pre {
+      background: #111215;
+      border: 1px solid var(--border-dark);
+      border-radius: 6px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      margin-bottom: 1em;
+    }
+
+    .markdown-body pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-size: 0.86rem;
+    }
+
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1.1em;
+      font-size: 0.9rem;
+    }
+
+    .markdown-body th,
+    .markdown-body td {
+      border: 1px solid var(--border-dark);
+      padding: 8px 11px;
+      text-align: left;
+    }
+
+    .markdown-body th {
+      background: #14161b;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .markdown-body tr:nth-child(even) td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .markdown-body blockquote {
+      border-left: 3px solid var(--accent-blue-hover);
+      padding: 4px 14px;
+      margin: 0 0 1em 0;
+      color: var(--text-muted);
+      background: rgba(30, 58, 138, 0.12);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .markdown-body hr {
+      border: none;
+      border-top: 1px solid var(--border-dark);
+      margin: 1.5em 0;
+    }
+
+    @media (max-width: 720px) {
+      .slider-row, .bar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .slider-row label, .bar-label {
+        text-align: left;
+      }
+      .segmented {
+        flex-wrap: wrap;
+      }
+      .markdown-body {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div class="title-group">
+        <h1>Cotton vs. Boll Weevil CA</h1>
+        <span class="day-readout" id="dayReadout">Day: 0</span>
+      </div>
+      <div class="nav-tabs" role="tablist">
+        <button id="tabSim" class="active" role="tab" aria-selected="true">Simulation</button>
+        <button id="tabReadme" role="tab" aria-selected="false">Project README</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: Interactive Simulation -->
+    <div id="simPanel" class="tab-panel">
+      <div class="sim-toolbar">
+        <div class="legend">
+          <div class="legend-item"><span class="swatch" style="background: var(--soil);"></span>Barren Soil</div>
+          <div class="legend-item"><span class="swatch" style="background: var(--cotton);"></span>Cotton</div>
+          <div class="legend-item"><span class="swatch" style="background: var(--weevil);"></span>Boll Weevil</div>
+          <div class="legend-item"><span class="swatch" style="background: var(--buffer);"></span>Buffer</div>
+        </div>
+        <div class="controls-top">
+          <button id="btnBuffer" class="toggle-on">Buffer: ON</button>
+          <button id="btnJump">Jump: OFF</button>
+          <button id="btnPrev">Step -1</button>
+          <button id="btnPlay">Pause</button>
+          <button id="btnNext">Step +1</button>
+          <button id="btnReset">Reset</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="caCanvas"></canvas>
+      </div>
+
+      <div class="counters">
+        <div class="counter-block">
+          <div class="counter-label">COTTON</div>
+          <div class="counter-value" id="cottonCount">0</div>
+        </div>
+        <div class="counter-divider"></div>
+        <div class="counter-block">
+          <div class="counter-label">BOLL WEEVILS</div>
+          <div class="counter-value" id="weevilCount">0</div>
+        </div>
+      </div>
+
+      <div class="rates-banner" id="ratesBanner"></div>
+
+      <div class="sliders">
+        <div class="slider-row">
+          <label for="sliderSpeed">Speed (days/s)</label>
+          <input id="sliderSpeed" type="range" min="0.5" max="50" step="0.5" value="1" />
+          <div class="slider-val" id="valSpeed">1.0</div>
+        </div>
+      </div>
+
+      <div class="bar-row">
+        <div class="bar-label">Scenario</div>
+        <div class="segmented" id="scenarioBar"></div>
+      </div>
+
+      <div class="bar-row">
+        <div class="bar-label">Resolution</div>
+        <div class="segmented" id="resolutionBar"></div>
+      </div>
+
+      <div class="shortcuts">
+        Shortcuts: Space (Play/Pause) &bull; &larr;/&rarr; (Step -1 / +1) &bull; R (Reset) &bull; B (Buffer) &bull; J (Buffer Jump)
+      </div>
+    </div>
+
+    <!-- TAB 2: Project README -->
+    <div id="readmePanel" class="tab-panel hidden">
+      <div class="readme-header">
+        <span class="readme-status" id="readmeStatus">Loading ./README.md...</span>
+        <button id="btnReloadReadme">Reload README</button>
+      </div>
+      <article id="readmeContent" class="markdown-body"></article>
+    </div>
+  </div>
+
+  <!-- Offline fallback shown only if opened directly via file:// where browsers block fetch() -->
+  <script type="text/markdown" id="readmeFallback">
+# Cotton vs. Boll Weevil Cellular Automaton
+
+> **Offline Fallback View:** Open this page via GitHub Pages (or a local HTTP server such as `python -m http.server`) to automatically load your live `./README.md` file.
+
+## Model Rules (1 Time Step = 1 Day, Strictly Non-Delay)
+- **Predation (`P_ATTACK_NB = 0.33`):** Each adjacent weevil independently rolls a 33% chance to destroy a cotton cell: $P(\text{attack} \mid n) = 1 - (1 - 0.33)^n$ (33% for 1 weevil, 70% along a 3-weevil front, 96% when surrounded).
+- **Reproduction (`P_REPRODUCE = 0.35`):** Destroyed cotton converts into a new boll weevil with 35% probability (Curry et al., 1980).
+- **Natural Mortality (`P_STARVE = 0.09`):** Flat 9% daily death probability (~11.1-day average active lifespan, Showler, 2008).
+- **Walking Dispersal (`P_MOVE = 0.50`):** Surviving weevils have a 50% daily chance to step into a random adjacent `EMPTY` cell (blocked by `BUFFER`).
+- **Buffer Jump (`Jump: ON = 0.005`):** Optional flight-dispersal toggle allowing weevils within 2–6 cells to breach narrow fallow strips.
+- **Cotton Regrowth (`P_GROW_NB = 0.095` in Coexistence only, `100x100`):** $P(\text{grow} \mid n) = 1 - (1 - 0.095)^n$; barren soil stays barren when no cotton is adjacent.
+  </script>
+
+  <script>
+    // --- State Definitions ---
+    const EMPTY = 0;        // Barren soil
+    const COTTON = 1;       // Stationary cotton crop (regrows only in Coexistence)
+    const BOLL_WEEVIL = 2;  // Mobile predator
+    const BUFFER = 3;       // Impermeable non-host / fallow / trap barrier
+
+    const COLORS = ["#22252E", "#22C55E", "#F59E0B", "#64748B"];
+
+    // --- Fixed Research-Backed Daily Probabilities (Independent-Roll Rules) ---
+    // P(event | n neighbors) = 1 - (1 - p)^n
+    const P_ATTACK_NB = 0.33;   // 33% per adjacent weevil (1 weevil = 33%, 3-weevil front = 70%, 8 = 96%)
+    const P_REPRODUCE = 0.35;   // 35% chance destroyed cotton spawns a new weevil (Curry et al. 1980)
+    const P_STARVE = 0.09;      // Flat 9% daily mortality for every weevil (~11.1 day avg lifespan, Showler 2008)
+    const P_MOVE = 0.50;        // 50% daily chance surviving weevil walks into an adjacent EMPTY cell
+    const P_JUMP_VAL = 0.005;   // Fixed daily flight-breach probability when Buffer Jump is ON
+    const JUMP_RADIUS = 6;      // Flight reach in cells (clears the 5-cell buffer on 100x100)
+    const MAX_HISTORY = 1000;
+
+    const SCENARIOS = [
+      "Overconsumption",
+      "Coexistence",
+      "Extinction"
+    ];
+    const RESOLUTIONS = [2, 10, 100];
+    const DEFAULT_SPEEDS = { 2: 1.0, 10: 5.0, 100: 25.0 };
+
+    const MIN_RES_FOR_SCENARIO = {
+      "Overconsumption": 2,
+      "Coexistence": 100,    // Collapses at 2x2 (0/10 trials) and unstable at 10x10 (1/10 trials)
+      "Extinction": 2
+    };
+
+    const SCENARIO_GROW_NB = {
+      "Overconsumption": 0.000,
+      "Coexistence": 0.095,
+      "Extinction": 0.000
+    };
+
+    const MOORE_OFFSETS = [
+      [-1, -1], [-1, 0], [-1, 1],
+      [ 0, -1],          [ 0, 1],
+      [ 1, -1], [ 1, 0], [ 1, 1]
+    ];
+
+    const JUMP_OFFSETS = [];
+    for (let dr = -JUMP_RADIUS; dr <= JUMP_RADIUS; dr++) {
+      for (let dc = -JUMP_RADIUS; dc <= JUMP_RADIUS; dc++) {
+        if (Math.max(Math.abs(dr), Math.abs(dc)) >= 2) {
+          JUMP_OFFSETS.push([dr, dc]);
+        }
+      }
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // --- Simulation & Tab State ---
+    let activeTab = "sim";
+    let readmeLoaded = false;
+
+    let currentScenario = "Overconsumption";
+    let currentRes = 2;
+    let useBuffer = true;
+    let useJump = false;
+    let isPaused = false;
+    let currentStep = 0;
+
+    let pGrowNb = 0.0;
+    let speed = 1.0;
+
+    let rows = 4;
+    let cols = 4;
+    let grid = new Uint8Array(rows * cols);
+    let history = [];
+
+    // --- DOM References ---
+    const tabSim = document.getElementById("tabSim");
+    const tabReadme = document.getElementById("tabReadme");
+    const simPanel = document.getElementById("simPanel");
+    const readmePanel = document.getElementById("readmePanel");
+    const readmeStatus = document.getElementById("readmeStatus");
+    const readmeContent = document.getElementById("readmeContent");
+    const btnReloadReadme = document.getElementById("btnReloadReadme");
+
+    const canvas = document.getElementById("caCanvas");
+    const ctx = canvas.getContext("2d");
+    const dayReadout = document.getElementById("dayReadout");
+    const cottonCountEl = document.getElementById("cottonCount");
+    const weevilCountEl = document.getElementById("weevilCount");
+    const ratesBanner = document.getElementById("ratesBanner");
+
+    const btnBuffer = document.getElementById("btnBuffer");
+    const btnJump = document.getElementById("btnJump");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnPlay = document.getElementById("btnPlay");
+    const btnNext = document.getElementById("btnNext");
+    const btnReset = document.getElementById("btnReset");
+
+    const sliderSpeed = document.getElementById("sliderSpeed");
+    const valSpeed = document.getElementById("valSpeed");
+
+    const scenarioBar = document.getElementById("scenarioBar");
+    const resolutionBar = document.getElementById("resolutionBar");
+    const scenarioButtons = {};
+    const resButtons = {};
+
+    // --- Tab Switching & README Renderer ---
+    function renderMarkdown(mdText) {
+      const mathBlocks = [];
+      const protectedMd = mdText
+        .replace(/\$\$[\s\S]+?\$\$/g, (m) => {
+          mathBlocks.push(m);
+          return `@@MATH_BLOCK_${mathBlocks.length - 1}@@`;
+        })
+        .replace(/\$(?!\s)([^$\n]+?)(?!\s)\$/g, (m) => {
+          mathBlocks.push(m);
+          return `@@MATH_BLOCK_${mathBlocks.length - 1}@@`;
+        });
+
+      let html;
+      if (window.marked && typeof window.marked.parse === "function") {
+        html = window.marked.parse(protectedMd, { gfm: true, breaks: false });
+      } else {
+        const escaped = protectedMd
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+        html = `<pre>${escaped}</pre>`;
+      }
+
+      html = html.replace(/@@MATH_BLOCK_(\d+)@@/g, (_m, idx) => mathBlocks[Number(idx)]);
+      readmeContent.innerHTML = html;
+
+      if (typeof window.renderMathInElement === "function") {
+        window.renderMathInElement(readmeContent, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    async function loadReadme(force = false) {
+      if (readmeLoaded && !force) return;
+      readmeStatus.textContent = "Loading ./README.md...";
+      try {
+        const res = await fetch(`./README.md?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const md = await res.text();
+        renderMarkdown(md);
+        readmeStatus.textContent = "Loaded live from ./README.md";
+        readmeLoaded = true;
+      } catch (_err) {
+        const fallbackMd = document.getElementById("readmeFallback").textContent.trim();
+        renderMarkdown(fallbackMd);
+        readmeStatus.textContent = "Showing embedded fallback (host on GitHub Pages or HTTP server to fetch ./README.md live)";
+        readmeLoaded = true;
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const isSim = tab === "sim";
+
+      tabSim.classList.toggle("active", isSim);
+      tabSim.setAttribute("aria-selected", String(isSim));
+      tabReadme.classList.toggle("active", !isSim);
+      tabReadme.setAttribute("aria-selected", String(!isSim));
+
+      simPanel.classList.toggle("hidden", !isSim);
+      readmePanel.classList.toggle("hidden", isSim);
+      dayReadout.style.visibility = isSim ? "visible" : "hidden";
+
+      if (isSim) {
+        history.length && drawGrid();
+        window.history.replaceState(null, "", "#simulation");
+      } else {
+        pauseSim();
+        loadReadme(false);
+        window.history.replaceState(null, "", "#readme");
+      }
+    }
+
+    tabSim.addEventListener("click", () => switchTab("sim"));
+    tabReadme.addEventListener("click", () => switchTab("readme"));
+    btnReloadReadme.addEventListener("click", () => loadReadme(true));
+
+    // --- Grid Construction ---
+    function buildGrid(res, scenario, withBuffer) {
+      if (res === 2) {
+        const core = scenario === "Extinction"
+          ? [COTTON, BOLL_WEEVIL, BOLL_WEEVIL, EMPTY]
+          : [COTTON, BOLL_WEEVIL, EMPTY, COTTON];
+
+        if (withBuffer) {
+          rows = 4;
+          cols = 4;
+          const g = new Uint8Array(16).fill(BUFFER);
+          g[1 * 4 + 1] = core[0];
+          g[1 * 4 + 2] = core[1];
+          g[2 * 4 + 1] = core[2];
+          g[2 * 4 + 2] = core[3];
+          return g;
+        }
+        rows = 2;
+        cols = 2;
+        return new Uint8Array(core);
+      }
+
+      rows = res;
+      cols = res;
+      const g = new Uint8Array(rows * cols);
+      const rand = mulberry32(42);
+
+      if (scenario === "Overconsumption") {
+        g.fill(COTTON);
+      } else if (scenario === "Coexistence") {
+        for (let i = 0; i < g.length; i++) {
+          const r = rand();
+          g[i] = r < 0.55 ? COTTON : (r < 0.65 ? BOLL_WEEVIL : EMPTY);
+        }
+      } else {
+        // Extinction: high pest density overwhelms sparse cotton
+        for (let i = 0; i < g.length; i++) {
+          const r = rand();
+          g[i] = r < 0.25 ? COTTON : (r < 0.90 ? BOLL_WEEVIL : EMPTY);
+        }
+      }
+
+      if (withBuffer) {
+        for (let c = 0; c < cols; c++) {
+          g[c] = BUFFER;
+          g[(rows - 1) * cols + c] = BUFFER;
+        }
+        for (let r = 0; r < rows; r++) {
+          g[r * cols] = BUFFER;
+          g[r * cols + (cols - 1)] = BUFFER;
+        }
+        const stripW = Math.max(1, Math.floor(res / 20));
+        const mid = Math.floor(res / 2);
+        const startC = mid - Math.floor(stripW / 2);
+        for (let r = 0; r < rows; r++) {
+          for (let c = startC; c < startC + stripW; c++) {
+            g[r * cols + c] = BUFFER;
+          }
+        }
+      }
+
+      if (scenario === "Overconsumption") {
+        const seedCol = withBuffer ? Math.max(2, Math.floor(res / 4)) : Math.floor(res / 2);
+        const seedRow = Math.floor(res / 2);
+        if (res === 10) {
+          g[(seedRow - 1) * cols + seedCol] = BOLL_WEEVIL;
+          g[seedRow * cols + seedCol] = BOLL_WEEVIL;
+        } else {
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              g[(seedRow + dr) * cols + (seedCol + dc)] = BOLL_WEEVIL;
+            }
+          }
+        }
+      }
+
+      return g;
+    }
+
+    // --- Core Non-Delay CA Update ---
+    function updateGrid(cur) {
+      const next = new Uint8Array(cur);
+      const total = rows * cols;
+      const activeJump = useJump ? P_JUMP_VAL : 0.0;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c;
+          const state = cur[idx];
+
+          if (state === BUFFER) continue;
+
+          let cNb = 0;
+          let wNb = 0;
+          for (let k = 0; k < 8; k++) {
+            const nr = r + MOORE_OFFSETS[k][0];
+            const nc = c + MOORE_OFFSETS[k][1];
+            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+              const ns = cur[nr * cols + nc];
+              if (ns === COTTON) cNb++;
+              else if (ns === BOLL_WEEVIL) wNb++;
+            }
+          }
+
+          if (state === EMPTY) {
+            if (pGrowNb > 0 && cNb > 0) {
+              const pGrow = 1 - Math.pow(1 - pGrowNb, cNb);
+              if (Math.random() < pGrow) next[idx] = COTTON;
+            }
+          } else if (state === COTTON) {
+            let attacked = false;
+            if (wNb > 0) {
+              const pAttack = 1 - Math.pow(1 - P_ATTACK_NB, wNb);
+              if (Math.random() < pAttack) {
+                attacked = true;
+                next[idx] = Math.random() < P_REPRODUCE ? BOLL_WEEVIL : EMPTY;
+              }
+            }
+
+            if (!attacked && activeJump > 0) {
+              let hasRemoteWeevil = false;
+              for (let k = 0; k < JUMP_OFFSETS.length; k++) {
+                const nr = r + JUMP_OFFSETS[k][0];
+                const nc = c + JUMP_OFFSETS[k][1];
+                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+                  if (cur[nr * cols + nc] === BOLL_WEEVIL) {
+                    hasRemoteWeevil = true;
+                    break;
+                  }
+                }
+              }
+              if (hasRemoteWeevil && Math.random() < activeJump) {
+                next[idx] = BOLL_WEEVIL;
+              }
+            }
+          } else if (state === BOLL_WEEVIL) {
+            if (Math.random() < P_STARVE) {
+              next[idx] = EMPTY;
+            }
+          }
+        }
+      }
+
+      const movers = [];
+      for (let i = 0; i < total; i++) {
+        if (next[i] === BOLL_WEEVIL && Math.random() < P_MOVE) {
+          movers.push(i);
+        }
+      }
+
+      for (let i = movers.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = movers[i];
+        movers[i] = movers[j];
+        movers[j] = tmp;
+      }
+
+      for (let m = 0; m < movers.length; m++) {
+        const idx = movers[m];
+        const r = Math.floor(idx / cols);
+        const c = idx % cols;
+        const dir = MOORE_OFFSETS[Math.floor(Math.random() * 8)];
+        const nr = r + dir[0];
+        const nc = c + dir[1];
+        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+          const nIdx = nr * cols + nc;
+          if (next[nIdx] === EMPTY) {
+            next[nIdx] = BOLL_WEEVIL;
+            next[idx] = EMPTY;
+          }
+        }
+      }
+
+      return next;
+    }
+
+    // --- Canvas Rendering ---
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      const px = Math.max(200, Math.round(rect.width * dpr));
+      if (canvas.width !== px || canvas.height !== px) {
+        canvas.width = px;
+        canvas.height = px;
+      }
+    }
+
+    function drawGrid() {
+      if (activeTab !== "sim") return;
+      resizeCanvas();
+      const size = canvas.width;
+      const cellW = size / cols;
+      const cellH = size / rows;
+
+      ctx.fillStyle = "#111215";
+      ctx.fillRect(0, 0, size, size);
+
+      for (let r = 0; r < rows; r++) {
+        const y = r * cellH;
+        for (let c = 0; c < cols; c++) {
+          ctx.fillStyle = COLORS[grid[r * cols + c]];
+          ctx.fillRect(c * cellW, y, cellW + 0.5, cellH + 0.5);
+        }
+      }
+
+      const dpr = window.devicePixelRatio || 1;
+      let lw = 0.5 * dpr;
+      let stroke = "rgba(11, 12, 15, 0.85)";
+      if (rows <= 6) {
+        lw = 2.4 * dpr;
+        stroke = "rgba(17, 18, 21, 0.95)";
+      } else if (rows <= 15) {
+        lw = 1.4 * dpr;
+        stroke = "rgba(17, 18, 21, 0.90)";
+      }
+
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      for (let c = 0; c <= cols; c++) {
+        const x = Math.round(c * cellW) + 0.5;
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, size);
+      }
+      for (let r = 0; r <= rows; r++) {
+        const y = Math.round(r * cellH) + 0.5;
+        ctx.moveTo(0, y);
+        ctx.lineTo(size, y);
+      }
+      ctx.stroke();
+    }
+
+    function updateCounters() {
+      let cCount = 0;
+      let wCount = 0;
+      for (let i = 0; i < grid.length; i++) {
+        if (grid[i] === COTTON) cCount++;
+        else if (grid[i] === BOLL_WEEVIL) wCount++;
+      }
+      dayReadout.textContent = `Day: ${currentStep}`;
+      cottonCountEl.textContent = cCount.toLocaleString();
+      weevilCountEl.textContent = wCount.toLocaleString();
+    }
+
+    function updateRatesBanner() {
+      const jumpStr = useJump ? P_JUMP_VAL.toFixed(3) : "OFF";
+      ratesBanner.textContent =
+        `Fixed Probabilities  |  Attack/nb: ${P_ATTACK_NB.toFixed(2)}  ` +
+        `|  Repro: ${P_REPRODUCE.toFixed(2)}  |  Death: ${P_STARVE.toFixed(2)}  ` +
+        `|  Walk: ${P_MOVE.toFixed(2)}  |  Regrowth/nb: ${pGrowNb.toFixed(3)}  ` +
+        `|  Jump: ${jumpStr}`;
+    }
+
+    // --- History & Stepping ---
+    function advanceOneDay() {
+      grid = updateGrid(grid);
+      currentStep++;
+      history.push({ step: currentStep, grid: new Uint8Array(grid) });
+      if (history.length > MAX_HISTORY) history.shift();
+    }
+
+    function pauseSim() {
+      isPaused = true;
+      btnPlay.textContent = "Play";
+      dayAccumulator = 0;
+    }
+
+    function resetSimulation() {
+      grid = buildGrid(currentRes, currentScenario, useBuffer);
+      currentStep = 0;
+      history = [{ step: 0, grid: new Uint8Array(grid) }];
+      dayAccumulator = 0;
+      updateCounters();
+      drawGrid();
+    }
+
+    function isScenarioAllowed(scen, res) {
+      return res >= MIN_RES_FOR_SCENARIO[scen];
+    }
+
+    function applyScenarioPreset(scen) {
+      pGrowNb = SCENARIO_GROW_NB[scen];
+      updateRatesBanner();
+    }
+
+    function refreshSegmentedButtons() {
+      for (const scen of SCENARIOS) {
+        const btn = scenarioButtons[scen];
+        const allowed = isScenarioAllowed(scen, currentRes);
+        const active = scen === currentScenario && allowed;
+        btn.disabled = !allowed;
+        btn.classList.toggle("active", active);
+        btn.textContent = allowed ? scen : `${scen} (100x100)`;
+      }
+      for (const res of RESOLUTIONS) {
+        resButtons[res].classList.toggle("active", res === currentRes);
+      }
+    }
+
+    function setScenario(scen) {
+      if (!isScenarioAllowed(scen, currentRes)) return;
+      currentScenario = scen;
+      applyScenarioPreset(scen);
+      refreshSegmentedButtons();
+      resetSimulation();
+    }
+
+    function setResolution(res) {
+      currentRes = res;
+      if (!isScenarioAllowed(currentScenario, currentRes)) {
+        currentScenario = "Overconsumption";
+        applyScenarioPreset(currentScenario);
+      }
+      speed = DEFAULT_SPEEDS[res];
+      sliderSpeed.value = speed;
+      valSpeed.textContent = speed.toFixed(1);
+      refreshSegmentedButtons();
+      resetSimulation();
+    }
+
+    // --- Build Bottom Segmented Bars ---
+    for (const scen of SCENARIOS) {
+      const btn = document.createElement("button");
+      btn.textContent = scen;
+      btn.addEventListener("click", () => setScenario(scen));
+      scenarioBar.appendChild(btn);
+      scenarioButtons[scen] = btn;
+    }
+
+    for (const res of RESOLUTIONS) {
+      const btn = document.createElement("button");
+      btn.textContent = `${res}x${res}`;
+      btn.addEventListener("click", () => setResolution(res));
+      resolutionBar.appendChild(btn);
+      resButtons[res] = btn;
+    }
+
+    // --- Wire Controls ---
+    btnBuffer.addEventListener("click", () => {
+      useBuffer = !useBuffer;
+      btnBuffer.textContent = `Buffer: ${useBuffer ? "ON" : "OFF"}`;
+      btnBuffer.classList.toggle("toggle-on", useBuffer);
+      resetSimulation();
+    });
+
+    btnJump.addEventListener("click", () => {
+      useJump = !useJump;
+      btnJump.textContent = `Jump: ${useJump ? "ON" : "OFF"}`;
+      btnJump.classList.toggle("toggle-on", useJump);
+      updateRatesBanner();
+    });
+
+    btnPlay.addEventListener("click", () => {
+      isPaused = !isPaused;
+      btnPlay.textContent = isPaused ? "Play" : "Pause";
+      dayAccumulator = 0;
+    });
+
+    btnNext.addEventListener("click", () => {
+      pauseSim();
+      advanceOneDay();
+      updateCounters();
+      drawGrid();
+    });
+
+    btnPrev.addEventListener("click", () => {
+      pauseSim();
+      if (history.length > 1) {
+        history.pop();
+        const prev = history[history.length - 1];
+        currentStep = prev.step;
+        grid = new Uint8Array(prev.grid);
+        updateCounters();
+        drawGrid();
+      }
+    });
+
+    btnReset.addEventListener("click", resetSimulation);
+
+    sliderSpeed.addEventListener("input", () => {
+      speed = parseFloat(sliderSpeed.value);
+      valSpeed.textContent = speed.toFixed(1);
+    });
+
+    window.addEventListener("resize", drawGrid);
+
+    window.addEventListener("keydown", (e) => {
+      if (activeTab !== "sim" || e.target.tagName === "INPUT") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        btnPlay.click();
+      } else if (e.code === "ArrowRight") {
+        e.preventDefault();
+        btnNext.click();
+      } else if (e.code === "ArrowLeft") {
+        e.preventDefault();
+        btnPrev.click();
+      } else if (e.key === "r" || e.key === "R") {
+        btnReset.click();
+      } else if (e.key === "b" || e.key === "B") {
+        btnBuffer.click();
+      } else if (e.key === "j" || e.key === "J") {
+        btnJump.click();
+      }
+    });
+
+    // --- Main Animation Loop ---
+    let lastTime = performance.now();
+    let dayAccumulator = 0;
+
+    function loop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.25);
+      lastTime = now;
+
+      if (activeTab === "sim" && !isPaused) {
+        dayAccumulator += dt * speed;
+        const nSteps = Math.floor(dayAccumulator);
+        if (nSteps > 0) {
+          dayAccumulator -= nSteps;
+          const capped = Math.min(nSteps, 30);
+          for (let i = 0; i < capped; i++) {
+            advanceOneDay();
+          }
+          updateCounters();
+          drawGrid();
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+
+    // --- Boot ---
+    applyScenarioPreset(currentScenario);
+    refreshSegmentedButtons();
+    resetSimulation();
+    if (window.location.hash === "#readme") {
+      window.addEventListener("load", () => switchTab("readme"));
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
