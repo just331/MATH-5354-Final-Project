@@ -7,10 +7,10 @@ from matplotlib.animation import FuncAnimation
 from scipy.signal import convolve2d
 
 # Define the CA parameters
-P_GROW = 0.3
-P_ATTACK = 0.8
+P_GROW = 0.4
+P_ATTACK = 0.6
 P_REPRODUCE = 0.6
-P_STARVE = 0.9
+P_STARVE = 0.3
 
 # State definitions
 EMPTY = 0
@@ -62,6 +62,7 @@ def update_grid(grid):
 # --- 2x2 Phase 1 Initialization ---
 
 # Initial empty 2x2 grid
+# dirt should be baron not produce cotton
 grid = np.array([[EMPTY, EMPTY],
                  [EMPTY, EMPTY]])
 
